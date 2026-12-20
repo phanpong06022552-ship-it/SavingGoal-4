@@ -84,7 +84,7 @@ function renderRecords() {
         '<div class="card">' +
         '  <div class="item-top">' +
         '    <h3 class="item-title">' + escapeHtml(r.title) + "</h3>" +
-        '    <button type="button" class="btn danger" onclick="removeItem(\'' + g.id + "')\">ลบ</button>" +
+        '    <button type="button" class="btn danger" onclick="removeItem(\'' + r.id + "')\">ลบ</button>" +
         "  </div>" +
         '  <p class="item-status">' + done + " / " + target + " (" + pct.toFixed(0) + "%)</p>" +
         '  <div class="progress-track"><div class="progress-fill" style="width:' + pct.toFixed(0) + '%"></div></div>' +
