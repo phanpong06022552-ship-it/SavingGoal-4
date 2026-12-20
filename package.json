@@ -1,16 +1,7 @@
 {
-  "name": "goal-tracker-app",
-  "displayName": "GoalTracker",
+  "name": "counter-app",
+  "displayName": "CounterApp",
   "version": "1.0.0",
-  "description": "Simple Android goal tracker app",
-  "main": "index.js",
-  "scripts": {
-    "test": "node -e \"console.log('ok')\""
-  },
-  "keywords": [
-    "ecosystem:cordova"
-  ],
-  "license": "Apache-2.0",
   "devDependencies": {
     "cordova": "^12.0.1",
     "cordova-android": "^13.0.0"
