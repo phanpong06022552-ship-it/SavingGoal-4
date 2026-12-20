@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CounterApp</title>
+  <title>GoalCounter</title>
   <style>
     body { font-family: sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; background: #f4f6f8; }
     .box { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 12px; }
@@ -21,7 +21,7 @@
   <div id="list"></div>
 
   <script>
-    const KEY = "goals_v1";
+    const KEY = "goal_counter_v1";
     let goals = JSON.parse(localStorage.getItem(KEY) || "[]");
 
     function save() {
