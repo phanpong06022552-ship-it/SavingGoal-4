@@ -1,12 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.example.goaltracker" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>GoalTracker</name>
-    <description>
-        Simple goal tracker application.
-    </description>
-    <author email="dev@example.com" href="https://github.com">
-        Developer
-    </author>
+<widget id="com.example.goalcounter" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>GoalCounter</name>
+    <description>Simple goal progress counter</description>
     <content src="index.html" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
