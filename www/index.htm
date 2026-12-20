@@ -3,67 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalCounter</title>
+  <title>CounterApp</title>
   <style>
-    body { font-family: sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; background: #f4f6f8; }
-    .box { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 12px; }
-    input, button { padding: 8px 12px; font-size: 16px; border-radius: 8px; border: 1px solid #cbd5e1; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
-    .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 500px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    button {
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button.sub { background: #e2e8f0; color: #0f172a; }
+    button.del { background: #fee2e2; color: #b91c1c; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title { font-weight: 700; font-size: 1rem; }
+    .count { color: #475569; font-size: 0.9rem; margin-top: 4px; }
+    .actions { display: flex; gap: 6px; }
+    .empty { text-align: center; color: #64748b; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h3>เพิ่มเป้าหมาย</h3>
-    <input id="name" type="text" placeholder="ชื่อเป้าหมาย" />
-    <button onclick="addGoal()">เพิ่ม</button>
+  <div class="card">
+    <h2>CounterApp</h2>
+    <div class="row">
+      <input id="goalInput" type="text" placeholder="ชื่อเป้าหมาย เช่น อ่านหนังสือ" />
+      <button type="button" onclick="addGoal()">เพิ่ม</button>
+    </div>
   </div>
-  <div id="list"></div>
+
+  <div id="goalList"></div>
 
   <script>
-    const KEY = "goal_counter_v1";
-    let goals = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const STORAGE_KEY = "counter_app_goals_v1";
+    let goals = loadGoals();
 
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(goals));
-      render();
+    function loadGoals() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveGoals() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+      renderGoals();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function addGoal() {
-      const el = document.getElementById("name");
-      const title = el.value.trim();
+      const input = document.getElementById("goalInput");
+      const title = input.value.trim();
       if (!title) return;
-      goals.unshift({ id: Date.now(), title, count: 0 });
-      el.value = "";
-      save();
+      goals.unshift({ id: String(Date.now()), title, count: 0 });
+      input.value = "";
+      saveGoals();
     }
 
-    function inc(id, d) {
-      const g = goals.find(x => x.id === id);
-      if (!g) return;
-      g.count = Math.max(0, g.count + d);
-      save();
+    function changeCount(id, delta) {
+      const target = goals.find((g) => g.id === id);
+      if (!target) return;
+      target.count = Math.max(0, (Number(target.count) || 0) + delta);
+      saveGoals();
     }
 
-    function delGoal(id) {
-      goals = goals.filter(x => x.id !== id);
-      save();
+    function removeGoal(id) {
+      goals = goals.filter((g) => g.id !== id);
+      saveGoals();
     }
 
-    function render() {
-      const list = document.getElementById("list");
-      list.innerHTML = goals.map(g => `
-        <div class="box item">
-          <div><b>${g.title}</b><div>ครั้งที่ทำ: ${g.count}</div></div>
-          <div>
-            <button onclick="inc(${g.id}, 1)">+1</button>
-            <button onclick="delGoal(${g.id})">ลบ</button>
-          </div>
-        </div>
-      `).join("");
+    function renderGoals() {
+      const list = document.getElementById("goalList");
+      if (!goals.length) {
+        list.innerHTML = '<div class="card empty">ยังไม่มีเป้าหมาย</div>';
+        return;
+      }
+
+      list.innerHTML = goals
+        .map((g) => {
+          const safeId = encodeURIComponent(g.id);
+          return (
+            '<div class="card item">' +
+            '  <div>' +
+            '    <div class="title">' + escapeHtml(g.title) + "</div>" +
+            '    <div class="count">จำนวนครั้ง: ' + (Number(g.count) || 0) + "</div>" +
+            "  </div>" +
+            '  <div class="actions">' +
+            '    <button type="button" onclick="changeCount(decodeURIComponent(\'' + safeId + '\'), 1)">+1</button>' +
+            '    <button type="button" class="sub" onclick="changeCount(decodeURIComponent(\'' + safeId + '\'), -1)">-1</button>' +
+            '    <button type="button" class="del" onclick="removeGoal(decodeURIComponent(\'' + safeId + '\'))">ลบ</button>' +
+            "  </div>" +
+            "</div>"
+          );
+        })
+        .join("");
     }
 
-    render();
+    renderGoals();
   </script>
 </body>
 </html>
